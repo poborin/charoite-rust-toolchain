@@ -6,7 +6,7 @@ of every target the apps build for:
 
 - the host (`aarch64-darwin`, `aarch64-linux`, `x86_64-linux`);
 - `wasm32-unknown-unknown`;
-- `aarch64-apple-ios`, `aarch64-apple-ios-sim`;
+- `aarch64-apple-ios`, `aarch64-apple-ios-sim` (macOS only: iOS links with Xcode);
 - `aarch64-linux-android`, `x86_64-linux-android`.
 
 nixpkgs' `rustc` can't have targets added, so this is

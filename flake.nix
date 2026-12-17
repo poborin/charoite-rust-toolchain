@@ -15,13 +15,11 @@
       systems = [ "aarch64-darwin" "aarch64-linux" "x86_64-linux" ];
       # Raise both together: the channel and its manifest's hash.
       channel = { channel = "1.98.1"; sha256 = "sha256-p8h3Sl/YRByZfZTAKXdsvF6xEenXKrXSVvpphmZENH4="; };
-      targets = [
-        "wasm32-unknown-unknown"
-        "aarch64-apple-ios"
-        "aarch64-apple-ios-sim"
-        "aarch64-linux-android"
-        "x86_64-linux-android"
-      ];
+      # iOS links only on macOS (Xcode's SDK), so only macOS gets its std.
+      targets = system:
+        [ "wasm32-unknown-unknown" "aarch64-linux-android" "x86_64-linux-android" ]
+        ++ nixpkgs.lib.optionals (nixpkgs.lib.hasSuffix "darwin" system)
+          [ "aarch64-apple-ios" "aarch64-apple-ios-sim" ];
     in {
       packages = nixpkgs.lib.genAttrs systems (system:
         let
@@ -38,7 +36,7 @@
               host.rust-std
               host.rust-analyzer
             ]
-            ++ map (t: (f.targets.${t}.toolchainOf channel).rust-std) targets
+            ++ map (t: (f.targets.${t}.toolchainOf channel).rust-std) (targets system)
           );
         });
     };
